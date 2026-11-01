@@ -5,12 +5,12 @@ import busio
 
 
 """ Allow to listen from on UART and write to another UART """    
-class SingleUartChannelOnPin01:
+class SingleUartChannelOnPin45:
 
     def __init__( self):
         ################ UART DEFINITION ################
         # UART0 is used for TTL communication with your computer as Serial Port        
-        self.uart0_ttl = busio.UART(board.GP0, board.GP1, baudrate=9600, bits=8, parity=None, stop=1)
+        self.uart0_ttl = busio.UART(board.GP4, board.GP5, baudrate=9600, bits=8, parity=None, stop=1)
         self.char_buffer_array_as_bytes = []
         
     def push_text_to_uart(self, text:str, end_line=True):
@@ -54,7 +54,6 @@ class SingleUartChannelOnPin01:
 
 
     
-
 
 
 # """ Allow to listen from on UART and write to another UART """    
