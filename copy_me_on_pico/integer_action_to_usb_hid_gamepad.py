@@ -1,5 +1,7 @@
 
 
+import random
+
 from debug_print import DebugPrint
 from hid_gamepad import Gamepad
 import usb_hid
@@ -87,84 +89,101 @@ class IntegerActionToUsbHidGamepad:
 
 
 
+        # # NEED TO BE TESTED
+        # # PRESS A BUTTON
+        #         if int_value == 1300:
+        #             self.press_button_a()
+        #             self.gamepad._send()
+        #             print("Pressed A button")
+        #         elif int_value == 2300:
+        #             self.release_button_a() 
+        #             self.gamepad._send()
+        #             print("Released A button")
 
-# # PRESS A BUTTON
-#         if int_value == 1300:
-#             self.press_button_a()
-#             self.gamepad.set_joystick_left_x_percent(1.0)
-#             self.gamepad._send()
-#             print("Pressed A button")
-#         elif int_value == 2300:
-#             self.release_button_a() 
-#             self.gamepad.set_joystick_left_x_percent(0.0)
-#             self.gamepad._send()
-#             print("Released A button")
+        # # PRESS X BUTTON
+        #         elif int_value == 1301:
+        #             self.press_button_x()
+        #             self.gamepad._send()
+        #             print("Pressed X button")
+        #         elif int_value == 2301:
+        #             self.release_button_x()
+        #             self.gamepad._send()
+        #             print("Released X button")
 
-# # PRESS X BUTTON
-#         elif int_value == 1301:
-#             self.press_button_x()
-#             self.gamepad.set_joystick_left_y_percent(1.0)
-#             self.gamepad._send()
-#             print("Pressed X button")
-#         elif int_value == 2301:
-#             self.release_button_x()
-#             self.gamepad.set_joystick_left_y_percent(0.0)
-#             self.gamepad._send()
-#             print("Released X button")
+        # # PRESS B BUTTON    
+        #         elif int_value == 1302:
+        #             self.press_button_b()
+        #             self.gamepad._send()
+        #         elif int_value == 2302:
+        #             self.release_button_b() 
+        #             self.gamepad._send()
 
-# # PRESS B BUTTON    
-#         elif int_value == 1302:
-#             self.press_button_b()
-#             self.gamepad.set_joystick_right_x_percent(1.0)
-#             self.gamepad._send()
-#         elif int_value == 2302:
-#             self.release_button_b() 
-#             self.gamepad.set_joystick_right_x_percent(0.0)
-#             self.gamepad._send()
+        # # PRESS Y BUTTON
+        #         elif int_value == 1303:
+        #             self.press_button_y()
+        #             self.gamepad._send()
+        #         elif int_value == 2303:
+        #             self.release_button_y()
+        #             self.gamepad._send()
 
-# # PRESS Y BUTTON
-#         elif int_value == 1303:
-#             self.press_button_y()
-#             self.gamepad.set_joystick_right_y_percent(1.0)
-#             self.gamepad._send()
-#         elif int_value == 2303:
-#             self.release_button_y()
-#             self.gamepad.set_joystick_right_y_percent(0.0)
-#             self.gamepad._send()
+        # # SIDE BUTTONS LEFT
+        #         elif int_value == 1304:
+        #             self.press_side_button_left()
+        #             self.gamepad._send()
+        #         elif int_value == 2304:
+        #             self.release_side_button_left()
+        #             self.gamepad._send()
 
-# # SIDE BUTTONS LEFT
-#         elif int_value == 1304:
-#             self.press_side_button_left()
-#             self.gamepad.set_trigger_left_percent(1.0)
-#             self.gamepad._send()
-#         elif int_value == 2304:
-#             self.release_side_button_left()
-#             self.gamepad.set_trigger_left_percent(0.0)
-#             self.gamepad._send()
+        # # SIDE BUTTONS RIGHT
+        #         elif int_value == 1305:
+        #             self.press_side_button_right()
+        #             self.gamepad._send()
+        #         elif int_value == 2305:
+        #             self.release_side_button_right()
+        #             self.gamepad._send()
 
-# # SIDE BUTTONS RIGHT
-#         elif int_value == 1305:
-#             self.press_side_button_right()
-#             self.gamepad.set_trigger_right_percent(1.0)
-#             self.gamepad._send()
-#         elif int_value == 2305:
-#             self.release_side_button_right()
-#             self.gamepad.set_trigger_right_percent(0.0)
-#             self.gamepad._send()
+        # # PRESS LEFT STICK
+        #         elif int_value == 1306:
+        #             self.press_left_stick()
+        #             self.gamepad._send()
+        #         elif int_value == 2306:
+        #             self.release_left_stick()
+        #             self.gamepad._send()
 
+        # # PRESS RIGHT STICK
+        #         elif int_value == 1307:
+        #             self.press_right_stick()
+        #             self.gamepad._send()
+        #         elif int_value == 2307:
+        #             self.release_right_stick()
+        #             self.gamepad._send()
+        # # MENU BUTTONS RIGHT
+        #         elif int_value == 1308:
+        #             self.press_menu_right()
+        #             self.gamepad._send()
+        #         elif int_value == 2308:
+        #             self.release_menu_right()
+        #             self.gamepad._send()
+        # # MENU BUTTONS LEFT
+        #         elif int_value == 1309:
+        #             self.press_menu_left()
+        #             self.gamepad._send()
+        #         elif int_value == 2309:
+        #             self.release_menu_left()
+        #             self.gamepad._send()
 
+        # # Random axis	1320	2320
+        #         elif int_value == 1320:
+        #             self.set_all_axis_to_random()
+        #             self.gamepad._send()
+        #         elif int_value == 2320:
+        #             self.set_all_axis_to_neutral()
+        #             self.gamepad._send()
+
+## TO ADD LATER IF XBOX WORK
 # Random input for all gamepads, no menu	1399	2399
-# Enable hardware joystick ON/OFF	1390	2390
-# Press A button	1300	2300
-# Press X button	1301	2301
-# Press B button	1302	2302
-# Press Y button	1303	2303
-# Press left side button	1304	2304
-# Press right side button	1305	2305
-# Press left stick	1306	2306
-# Press right stick	1307	2307
-# Press menu right	1308	2308
-# Press menu left	1309	2309
+
+
 # Release D-pad	1310	2310
 # Press arrow north	1311	2311
 # Press arrow northeast	1312	2312
@@ -175,7 +194,6 @@ class IntegerActionToUsbHidGamepad:
 # Press arrow west	1317	2317
 # Press arrow northwest	1318	2318
 # Press Xbox home button	1319	2319
-# Random axis	1320	2320
 # Start recording	1321	2321
 # Set left stick to neutral (clockwise)	1330	2330
 # Move left stick up	1331	2331
@@ -240,54 +258,115 @@ class IntegerActionToUsbHidGamepad:
 # Clear Timed Command	1398	2398
         # Add more mappings as needed
 
-    def press_button_a(self):
-        # Code to press button A on the gamepad
-        self.gamepad.press_buttons(1)
 
-    def release_button_a(self):
-        # Code to release button A on the gamepad
-        self.gamepad.release_buttons(1)
+    # def set_all_axis_to_random(self):
+    #     # Code to set all axes to random values
+    #     self.gamepad.set_joystick_left_x_percent(random.randrange(-100,100)/100.0)
+    #     self.gamepad.set_joystick_left_y_percent(random.randrange(-100,100)/100.0)
+    #     self.gamepad.set_joystick_right_x_percent(random.randrange(-100,100)/100.0)
+    #     self.gamepad.set_joystick_right_y_percent(random.randrange(-100,100)/100.0)
+    #     self.gamepad.set_trigger_left_percent(random.randrange(0,100)/100.0)
+    #     self.gamepad.set_trigger_right_percent(random.randrange(0,100)/100.0)
+
+    # def set_all_axis_to_neutral(self):
+    #     # Code to set all axes to neutral values
+    #     self.gamepad.set_joystick_left_x_percent(0.0)
+    #     self.gamepad.set_joystick_left_y_percent(0.0)
+    #     self.gamepad.set_joystick_right_x_percent(0.0)
+    #     self.gamepad.set_joystick_right_y_percent(0.0)
+    #     self.gamepad.set_trigger_left_percent(0.0)
+    #     self.gamepad.set_trigger_right_percent(0.0)
 
 
-    def press_button_b(self):
-        # Code to press button B on the gamepad
-        self.gamepad.press_buttons(2)
 
-    def release_button_b(self):
-        # Code to release button B on the gamepad
-        self.gamepad.release_buttons(2)
 
-    def press_button_x(self):
-        # Code to press button X on the gamepad
-        self.gamepad.press_buttons(3)
 
-    def release_button_x(self):
-        # Code to release button X on the gamepad
-        self.gamepad.release_buttons(3)
+    # def press_menu_right(self):
+    #     # Code to press the right menu button on the gamepad
+    #     self.gamepad.press_buttons(7)
 
-    def press_button_y(self):
-        # Code to press button Y on the gamepad
-        self.gamepad.press_buttons(4)
+    # def release_menu_right(self):
+    #     # Code to release the right menu button on the gamepad
+    #     self.gamepad.release_buttons(7)
 
-    def release_button_y(self):
-        # Code to release button Y on the gamepad
-        self.gamepad.release_buttons(4)
+    # def press_menu_left(self):
+    #     # Code to press the left menu button on the gamepad
+    #     self.gamepad.press_buttons(8)
 
-    def press_side_button_left(self):
-        # Code to press the left side button on the gamepad
-        self.gamepad.press_buttons(5)
+    # def release_menu_left(self):
+    #     # Code to release the left menu button on the gamepad
+    #     self.gamepad.release_buttons(8)
 
-    def release_side_button_left(self):
-        # Code to release the left side button on the gamepad
-        self.gamepad.release_buttons(5)
 
-    def press_side_button_right(self):
-        # Code to press the right side button on the gamepad
-        self.gamepad.press_buttons(6)
 
-    def release_side_button_right(self):
-        # Code to release the right side button on the gamepad
-        self.gamepad.release_buttons(6)
+
+    # def press_left_stick(self):
+    #     # Code to press the left stick button on the gamepad
+    #     self.gamepad.press_buttons(9)
+
+    # def release_left_stick(self):
+    #     # Code to release the left stick button on the gamepad
+    #     self.gamepad.release_buttons(9)
+
+    # def press_right_stick(self):
+    #     # Code to press the right stick button on the gamepad
+    #     self.gamepad.press_buttons(10)
+
+    # def release_right_stick(self):
+    #     # Code to release the right stick button on the gamepad
+    #     self.gamepad.release_buttons(10)
+
+
+
+
+    # def press_button_a(self):
+    #     # Code to press button A on the gamepad
+    #     self.gamepad.press_buttons(1)
+
+    # def release_button_a(self):
+    #     # Code to release button A on the gamepad
+    #     self.gamepad.release_buttons(1)
+
+
+    # def press_button_b(self):
+    #     # Code to press button B on the gamepad
+    #     self.gamepad.press_buttons(2)
+
+    # def release_button_b(self):
+    #     # Code to release button B on the gamepad
+    #     self.gamepad.release_buttons(2)
+
+    # def press_button_x(self):
+    #     # Code to press button X on the gamepad
+    #     self.gamepad.press_buttons(3)
+
+    # def release_button_x(self):
+    #     # Code to release button X on the gamepad
+    #     self.gamepad.release_buttons(3)
+
+    # def press_button_y(self):
+    #     # Code to press button Y on the gamepad
+    #     self.gamepad.press_buttons(4)
+
+    # def release_button_y(self):
+    #     # Code to release button Y on the gamepad
+    #     self.gamepad.release_buttons(4)
+
+    # def press_side_button_left(self):
+    #     # Code to press the left side button on the gamepad
+    #     self.gamepad.press_buttons(5)
+
+    # def release_side_button_left(self):
+    #     # Code to release the left side button on the gamepad
+    #     self.gamepad.release_buttons(5)
+
+    # def press_side_button_right(self):
+    #     # Code to press the right side button on the gamepad
+    #     self.gamepad.press_buttons(6)
+
+    # def release_side_button_right(self):
+    #     # Code to release the right side button on the gamepad
+    #     self.gamepad.release_buttons(6)
 
 
     #   gamepad.set_joystick_left_x_percent(random.randrange(-100,100)/100.0)

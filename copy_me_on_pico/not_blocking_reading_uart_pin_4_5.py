@@ -7,11 +7,27 @@ import busio
 """ Allow to listen from on UART and write to another UART """    
 class NotBlockingReadingUartPin45:
 
-    def __init__( self, debug_print):
-        self.debug_print = debug_print
+    def __init__( self, p_debug_print):
+        self.debug_print = p_debug_print
         ################ UART DEFINITION ################
-        # UART0 is used for TTL communication with your computer as Serial Port        
-        self.uart0_ttl = busio.UART(board.GP4, board.GP5, baudrate=9600, bits=8, parity=None, stop=1)
+        pin_tx = board.GP4
+        pin_rx = board.GP5
+        
+        # NOTE: "Invalid pins" is raised by busio.UART when the given tx/rx
+        # pins are not a valid TX/RX pair for any hardware UART peripheral
+        # on this board. GP4/GP5 must both belong to the same UART instance
+        # (e.g. UART1 on RP2040 boards). If you get "Invalid pins", double
+        # check the pin assignment for your specific board, or try swapping
+        # pin_tx/pin_rx.
+        try:
+            self.uart0_ttl = busio.UART(pin_tx, pin_rx, baudrate=9600, bits=8, parity=None, stop=1, timeout=0)
+        except ValueError as e:
+            raise ValueError(
+                f"Invalid pins for UART: tx={pin_tx}, rx={pin_rx}. "
+                "GP4/GP5 must be a valid TX/RX pair for a hardware UART "
+                "on this board. Original error: " + str(e)
+            ) from e
+
         self.char_fixed_array_buffer = bytearray(2048)
         self.char_fixed_array_buffer_index = 0
         self.queue_of_lines_buffer = []
