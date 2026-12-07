@@ -35,9 +35,11 @@ That is not my aim, I am a white hat coder.
 Have fun learning!
 """
 
-
-
-
+import os
+import wifi
+import socketpool
+import mdns
+import asyncio
 
 m_bool_use_debug_print = False
 
@@ -46,7 +48,6 @@ print("I am here...")
 
 from debug_print import DebugPrint
 from macro_single_integer import MacroSingleInteger
-from not_blocking_reading_uart_pin_4_5 import NotBlockingReadingUartPin45
 from relay_uart_received_to_other_devices import RelayUartReceivedToOtherDevices
 debug_print = DebugPrint(m_bool_use_debug_print)
 
@@ -66,6 +67,7 @@ def is_it_still_working()->None:
     debug_print.print(f"sys.version: {sys.version}")
     debug_print.print(f"sys.platform: {sys.platform}")
     '''
+    Should look like this:
     sys.implementation: (name='circuitpython', version=(11, 0, 0, ''), _machine='Raspberry Pi Pico W with rp2040', _mpy=4870, _build='raspberry_pi_pico_w')
     sys.version: 3.4.0; CircuitPython 11.0.0-alpha.2 on 2026-10-21
     sys.platform: RP2040
@@ -80,7 +82,7 @@ def is_it_still_working()->None:
 
 
 from check_code_integer_action_to_mouse import CheckCodeIntegerActionToMouse
-from int_delayer import IndexValueIntegerTimeMillisecondsDelayer, IndexValueIntegerToDelayValue
+from integer_delayer import IndexValueIntegerTimeMillisecondsDelayer, IndexValueIntegerToDelayValue
 from integer_action_to_media_player import  IntegerActionToMediaPlayer
 from integer_action_to_midi import IntegerActionToMidiNote
 from integer_action_to_keyboard import IntegerActionToKeyboard
@@ -92,31 +94,9 @@ from base62 import Base62
 
 
 
-import time
 import board
-import busio
-import pulseio
-import analogio
-import random
-import struct
 import digitalio
-import usb_hid
-import usb_midi
-import adafruit_midi
-import time
-import ssl
-import socketpool
-import wifi
-import adafruit_requests
-import os
-import ipaddress
-import time
-import board
-import busio
-from digitalio import DigitalInOut
-from adafruit_esp32spi import adafruit_esp32spi
-import displayio
-import adafruit_displayio_ssd1306
+import struct
 
 
 
@@ -124,16 +104,11 @@ import adafruit_displayio_ssd1306
 # IMPORT FROM NEAR FILE
 from hid_gamepad import Gamepad
 from bluetooth_electronics_builder import BluetoothElectronicsBuilder
-from push_byte_to_pin_for_uart import PushByteToPinForUART
 
 # IMPORT FROM LIB ADAFRUIT
 
 #from keyboard_layout_fr import KeyboardLayoutFR  # Import the French layout
 from adafruit_hid.mouse import Mouse
-from get_ntp_time import GetNtpUtcTimestampTimeAndDifference
-from s2w_lib_connect_to_wifi import S2WLibConnectToWifi
-
-from text_images_store_128x64 import TextImagesStore128x64
 
 
 
@@ -165,13 +140,24 @@ check_mouse = CheckCodeIntegerActionToMouse(int_mouse)
 # hcttl= HCTTL() # Start behaving as  HC05 (4 5) listener and TTL(0 1) sender
 
 #be = BluetoothElectronicsBuilder()
-int_push_xbox = RelayUartReceivedToOtherDevices(debug_print,[board.GP6], 9600)
+int_uart_push = RelayUartReceivedToOtherDevices(debug_print,[board.GP6], 9600)
 int_midi = IntegerActionToMidiNote() # Start behaving as Integer to MIDI converter
 int_keyboard = IntegerActionToKeyboard()
 int_media_player = IntegerActionToMediaPlayer(debug_print)
 int_gamepad = IntegerActionToUsbHidGamepad(debug_print)
 int_delayer = IndexValueIntegerTimeMillisecondsDelayer(debug_print)
-read_uart = NotBlockingReadingUartPin45(debug_print)
+
+try:
+    from integer_action_to_ssd1306 import IntegerActionToSSD1306
+    int_display = IntegerActionToSSD1306()
+except Exception as error:
+    print("SSD1306 display unavailable:", error)
+    int_display = None
+
+from display_at_start_and_wifi_connected import DisplayAtStartAndWifiConnected
+display_status = DisplayAtStartAndWifiConnected(int_display)
+display_status.show_start_image()
+
 
 
 from macro_two_char import MacroTwoChar
@@ -196,7 +182,13 @@ def relay_to_uart_or_interpret_value(int_index:int,int_value:int):
         int_mouse.int_to_mouse(int_value)
         int_gamepad.int_to_gamepad(int_value)
         int_midi.int_to_midi(int_value)
-        int_push_xbox.push_uart_data(struct.pack('<ii', int_index, int_value))
+
+
+def process_ready_actions():
+    for item in int_delayer.check_for_integer_to_execute():
+        debug_print.print(f"Ready to execute: Index:{item.m_index} Value:{item.m_integer} ScheduledTime:{item.m_when_to_execute}")
+        relay_to_uart_or_interpret_value(item.m_index, item.m_integer)
+        macro_integer.process_value(item.m_integer)
         
         
 
@@ -204,7 +196,7 @@ def relay_to_uart_or_interpret_value(int_index:int,int_value:int):
 
 def process_bytes_received(data: bytes):
             # if m_bool_use_debug_print:
-            #print("Received from", addr, "length:", len(data), ":", data)
+            #print("Received from" "length:", len(data), ":", data)
 
             lenght_package = len(data)
             # if m_bool_use_ssd_1306_display and lenght_package == 1024:
@@ -217,7 +209,13 @@ def process_bytes_received(data: bytes):
             elif lenght_package ==2:
                 debug_print.print("Two Byte Macro.")
                 macro_two_char.process_value(data.decode('utf-8'))
-                
+
+            elif lenght_package ==1024:
+                #print("Received 1024-byte package for SSD1306 display")
+                #debug_print.print("Send to SSD1306 screen on pin 4/5")
+                if int_display is not None:
+                    int_display.set_screen_to_pixels_with_1024_bytes(data)
+
             elif lenght_package ==4:
                 # process a single integer value
                 int_value = struct.unpack('<i', data)[0]
@@ -263,10 +261,10 @@ def process_bytes_received(data: bytes):
                 debug_print.print(f"Invalid package length: {lenght_package}")
 
 
-            ready_to_execute = int_delayer.check_for_integer_to_execute() 
-            for item in ready_to_execute:
-                debug_print.print(f"Ready to execute: Index:{item.m_index} Value:{item.m_integer} ScheduledTime:{item.m_when_to_execute}")
-                relay_to_uart_or_interpret_value(item.m_index, item.m_integer)
+            if lenght_package<=16:
+                int_uart_push.push_uart_data(data)
+
+            process_ready_actions()
                 
 
 def process_line_as_integer(integer_value:int):
@@ -295,6 +293,7 @@ def process_line_as_base_62(line:str):
 def process_line_received(line:str):
     line = line.strip()
     line_size = len(line)
+    print(f"Processing line of size {line_size}: {line}")
     try:
         integer_value = int(line.strip())
         process_line_as_integer(integer_value)
@@ -315,7 +314,9 @@ def process_line_received(line:str):
         process_line_as_base_62(line[2:])
         pass    
 
-
+    if line_size < 16:
+        int_uart_push.push_uart_data(line.encode('utf-8'))
+        
 
 leds_pin_found_bytes_pin = board.GP16
 leds_pin_found_line_pin = board.GP18
@@ -339,25 +340,68 @@ for led_pin in led_pins:
 if True: # Listen to incoming udp package on port 3615
 
 
-    
-    import asyncio
+    UDP_PORT_BYTES = 3615
+    UDP_PORT_TEXT = 3614
 
-    async def listen_to_uart_blocking():
-        print("Starting Uart listener...")
+    print("Connecting to Wi-Fi:", os.getenv("WIFI_SSID"))
+    wifi.radio.connect(os.getenv("WIFI_SSID"), os.getenv("WIFI_PASSWORD"))
+    mdns_hostname = os.getenv("MDNS_HOSTNAME", "")
+    if mdns_hostname:
+        mdns_server = mdns.Server(wifi.radio)
+        mdns_server.hostname = mdns_hostname
+        print(f"mDNS: {mdns_hostname}.local")
+    socket_pool = socketpool.SocketPool(wifi.radio)
+    print(f"UDP bytes:{UDP_PORT_BYTES} text:{UDP_PORT_TEXT} on {wifi.radio.ipv4_address}")
+    display_status.show_wifi_connected(
+        os.getenv("WIFI_SSID"), wifi.radio.ipv4_address, mdns_hostname, UDP_PORT_BYTES, UDP_PORT_TEXT
+    )
+
+    def open_udp_socket(port):
+        sock = socket_pool.socket(socket_pool.AF_INET, socket_pool.SOCK_DGRAM)
+        sock.bind(("0.0.0.0", port))
+        sock.setblocking(False)
+        return sock
+
+    udp_bytes_socket = open_udp_socket(UDP_PORT_BYTES)
+    udp_text_socket = open_udp_socket(UDP_PORT_TEXT)
+    udp_buffer = bytearray(1024)
+
+    def read_udp(sock):
+        # Returns the received datagram, or None when nothing is waiting.
+        try:
+            size, _addr = sock.recvfrom_into(udp_buffer)
+        except OSError:
+            return None
+        return bytes(udp_buffer[:size])
+
+    async def listen_to_udp_bytes():
+        print("Starting UDP bytes listener...")
         while True:
-            
-            bytes_found, line_found = read_uart.pop_waiting_bytes_of_uart_and_look_for_lines()
-            while read_uart.has_line_in_queue():
-                line = read_uart.pop_line_from_queue()
-                print(f"L>|{line}")
-                process_line_received(line)
+            data = read_udp(udp_bytes_socket)
+            if data is None:
+                await asyncio.sleep(0.001)
+                continue
+            leds_found_bytes_output.value = not leds_found_bytes_output.value
+            try:
+                process_bytes_received(data)
+            except Exception as error:
+                print("Bytes processing error:", error)
+            await asyncio.sleep(0)
 
-
-            if bytes_found:
-                leds_found_bytes_output.value = not leds_found_bytes_output.value 
-            leds_found_line_output.value = line_found
-            
-            await asyncio.sleep(0.0001)
+    async def listen_to_udp_text():
+        print("Starting UDP text listener...")
+        while True:
+            data = read_udp(udp_text_socket)
+            if data is None:
+                leds_found_line_output.value = False
+                await asyncio.sleep(0.001)
+                continue
+            leds_found_line_output.value = True
+            try:
+                process_line_received(data.decode("utf-8"))
+            except Exception as error:
+                print("Text processing error:", error)
+            await asyncio.sleep(0)
                         
  
     async def check_for_executable():
@@ -381,7 +425,8 @@ if True: # Listen to incoming udp package on port 3615
 
     async def main():
         asyncio.create_task(check_for_executable())
-        asyncio.create_task(listen_to_uart_blocking())
+        asyncio.create_task(listen_to_udp_bytes())
+        asyncio.create_task(listen_to_udp_text())
         while True:
             await asyncio.sleep(1) 
 

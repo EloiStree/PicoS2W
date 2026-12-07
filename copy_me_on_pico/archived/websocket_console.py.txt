@@ -1,0 +1,67 @@
+import os
+import time
+
+import mdns
+import socketpool
+import wifi
+from adafruit_httpserver import Response, Server, Websocket
+from adafruit_httpserver.exceptions import WebsocketError
+
+
+def run(process_bytes_received, process_line_received, process_ready_actions):
+    ssid = os.getenv("WIFI_SSID")
+    password = os.getenv("WIFI_PASSWORD")
+    if not ssid or password is None:
+        raise ValueError("Set WIFI_SSID and WIFI_PASSWORD in settings.toml")
+
+    print("Connecting to Wi-Fi:", ssid)
+    wifi.radio.connect(ssid, password)
+    hostname = os.getenv("MDNS_HOSTNAME", "")
+    if hostname:
+        mdns_server = mdns.Server(wifi.radio)
+        mdns_server.hostname = hostname
+        print("WebSocket mDNS address: ws://{}.local:3615/".format(hostname))
+    server = Server(socketpool.SocketPool(wifi.radio))
+    clients = []
+
+    @server.route("/")
+    def connect(request):
+        if clients:
+            return Response(request, "WebSocket client already connected", status=(503, "Service Unavailable"))
+        try:
+            websocket = Websocket(request)
+        except ValueError:
+            return Response(request, "WebSocket upgrade required", status=(400, "Bad Request"))
+        clients.append((websocket, request.client_address))
+        print("WebSocket connected:", request.client_address)
+        return websocket
+
+    server.start(str(wifi.radio.ipv4_address), 3615)
+    print("WebSocket listening at ws://{}:3615/".format(wifi.radio.ipv4_address))
+
+    while True:
+        try:
+            server.poll()
+            if clients:
+                websocket, address = clients[0]
+                try:
+                    message = websocket.receive()
+                    if message is not None:
+                        print("WebSocket message from {}: {!r}".format(address, message))
+                        try:
+                            if isinstance(message, bytes):
+                                process_bytes_received(message)
+                            else:
+                                process_line_received(message)
+                        except Exception as error:
+                            print("WebSocket message processing error:", error)
+                except (OSError, WebsocketError) as error:
+                    print("WebSocket error from {}: {}".format(address, error))
+                    websocket.close()
+                if websocket.closed:
+                    print("WebSocket disconnected:", address)
+                    clients.pop()
+        except OSError as error:
+            print("Server error:", error)
+        process_ready_actions()
+        time.sleep(0.01)

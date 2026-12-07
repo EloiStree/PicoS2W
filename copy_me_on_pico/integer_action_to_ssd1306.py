@@ -1,5 +1,6 @@
 
 import board
+import bitmaptools
 import busio
 import displayio
 import adafruit_displayio_ssd1306
@@ -13,7 +14,7 @@ class IntegerActionToSSD1306:
     def __init__(self):
         displayio.release_displays()
 
-        i2c = busio.I2C(board.GP5, board.GP4)
+        i2c = busio.I2C(board.GP5, board.GP4, frequency=400000)
 
         while not i2c.try_lock():
             pass
@@ -53,11 +54,17 @@ class IntegerActionToSSD1306:
         self.group.append(self.tile_grid)
         self.display.root_group = self.group
         self.char_for_a_line_of_8_pixels = 22
+        self._pixel_buffer = bytearray(128 * 64)
+        self._byte_to_pixels = [
+            bytes((v >> (7 - b)) & 1 for b in range(8)) for v in range(256)
+        ]
 
 
     def set_screen_to_text_with_line_return(self, text):
         # Clear the screen first
         self.set_screen_to_black()
+        while len(self.group) > 1:
+            self.group.pop()
         # Split the text into lines
         lines = text.split('\n')
         y = 8
@@ -88,11 +95,11 @@ class IntegerActionToSSD1306:
 
 
     def set_screen_to_pixels_with_1024_bytes(self, data):
-        for t in range(0, 128 * 64, 8):
-            byte_index = t // 8
-            bits = data[byte_index]
-            for b in range(8):
-                self.bitmap[t + b] = (bits >> (7 - b)) & 1
+        pixels = self._pixel_buffer
+        table = self._byte_to_pixels
+        for i in range(1024):
+            pixels[i * 8:i * 8 + 8] = table[data[i]]
+        bitmaptools.arrayblit(self.bitmap, pixels)
         self.display.refresh()
 
 
