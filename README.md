@@ -79,3 +79,11 @@ A good alternative is an [eInk display](https://www.waveshare.com/product/raspbe
 Step:  
 - Install the https://circuitpython.org/board/raspberry_pi_pico2_w/ on Your Pico2W
 - https://github.com/EloiStree/2023_09_21_SimulateJoystickInputSearch/blob/main/Code/2023_09_22_MidiToJoystickSimulation/boot.py
+
+
+
+
+Install Thonny on Linux: 
+```
+wget -qO- https://thonny.org/installer-for-linux | bash
+```
