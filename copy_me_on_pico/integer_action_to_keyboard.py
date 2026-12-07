@@ -24,7 +24,7 @@ import usb_hid
     # keyboard.send(Keycode.SHIFT, Keycode.C)  # Press and release 'A' with SHIFT
     # keyboard.send(Keycode.D, Keycode.E)  # Press and release 'A' then 'B'
 
-class IntS2WToKeyboard:
+class IntegerActionToKeyboard:
 
         def __init__(self):
             self.keyboard = Keyboard(usb_hid.devices)

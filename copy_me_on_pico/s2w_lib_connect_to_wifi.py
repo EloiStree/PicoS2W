@@ -37,6 +37,7 @@ class S2WLibConnectToWifi:
                 
         print('Pico Wifi IP address is:', wifi.radio.ipv4_address)
                 # Start mDNS
-        mdns_server = mdns.Server(wifi.radio)
-        mdns_server.hostname = os.getenv("MDNS_HOSTNAME")
+        if len(os.getenv("MDNS_HOSTNAME", "")) > 0:
+            mdns_server = mdns.Server(wifi.radio)
+            mdns_server.hostname = os.getenv("MDNS_HOSTNAME")
         
