@@ -45,9 +45,7 @@ class IntegerActionToMouse:
   
     def __init__(self):
         self.mouse = Mouse(usb_hid.devices)
-        self.target_width_resolution = int(os.getenv("TARGET_SCREEN_RESOLUTION_WIDTH", 1920))
-        self.target_height_resolution = int(os.getenv("TARGET_SCREEN_RESOLUTION_HEIGHT", 1080))
-
+  
 
     def int_to_mouse(self, value: int) :
        
@@ -76,30 +74,21 @@ class IntegerActionToMouse:
             ## Double Click Left
             self.click_left_button()
             self.click_left_button()
-        elif value  == 1266:
-            ## Triple Click Left
-            self.click_left_button()
-            self.click_left_button()
-            self.click_left_button()
-
         elif value  == 1267:
             ## Double Click Right
             self.click_right_button()
             self.click_right_button()
-        elif value  == 1268:
-            ## Triple Click Right
-            self.click_right_button()
-            self.click_right_button()
-            self.click_right_button()
 
         elif value == 1268 :
-            self.scroll_up()
+            self.scroll_up_of()
         elif value == 1269 :
-            self.scroll_down()
-        elif value == 1270 :
-            self.scroll_left()
-        elif value == 1271 :
-            self.scroll_right()
+            self.scroll_down_of()
+        # elif value == 1270 :
+        # Not supported by absolute mouse movement
+        #     self.scroll_left()
+        # elif value == 1271 :
+        # Not supported by absolute mouse movement
+        #     self.scroll_right()
         elif value == 1272 :
             self.move_to_border_top()
         elif value == 1273 :
@@ -116,6 +105,13 @@ class IntegerActionToMouse:
             self.move_to_border_left()
         elif value == 1279 :
             self.move_to_corner_top_left()
+        elif value == 2272 or value == 2273 \
+            or value == 2274 or value == 2275 \
+                or value == 2276 or value == 2277 \
+                    or value == 2278 or value == 2279:
+            self.move_to_center()
+
+
         else:
             ## What happening https://github.com/EloiStree/S2W look at Mouse
             if value >= 1400000000 and value < 1600000000:
@@ -261,28 +257,28 @@ class IntegerActionToMouse:
 
 
     def move_to_border_left(self):
-        self.move_mouse_at_lrdt_percent_of(left_to_right=0, down_top=0.5)
+        self.move_mouse_at_lrdt_percent_of(left_to_right=0.0, down_top=0.5)
 
     def move_to_border_right(self):
-        self.move_mouse_at_lrdt_percent_of(left_to_right=1, down_top=0.5)
+        self.move_mouse_at_lrdt_percent_of(left_to_right=1.0, down_top=0.5)
 
     def move_to_border_top(self):
-        self.move_mouse_at_lrdt_percent_of(left_to_right=0.5, down_top=0)
+        self.move_mouse_at_lrdt_percent_of(left_to_right=0.5, down_top=0.0)
 
     def move_to_border_down(self):
-        self.move_mouse_at_lrdt_percent_of(left_to_right=0.5, down_top=1)
+        self.move_mouse_at_lrdt_percent_of(left_to_right=0.5, down_top=1.0)
 
     def move_to_corner_top_left(self):
-        self.move_mouse_at_lrdt_percent_of(left_to_right=0, down_top=0)
+        self.move_mouse_at_lrdt_percent_of(left_to_right=0.0, down_top=0.0)
 
     def move_to_corner_top_right(self):
-        self.move_mouse_at_lrdt_percent_of(left_to_right=1, down_top=0)
+        self.move_mouse_at_lrdt_percent_of(left_to_right=1.0, down_top=0.0)
 
     def move_to_corner_down_left(self):
-        self.move_mouse_at_lrdt_percent_of(left_to_right=0, down_top=1)
+        self.move_mouse_at_lrdt_percent_of(left_to_right=0.0, down_top=1.0)
 
     def move_to_corner_down_right(self):
-        self.move_mouse_at_lrdt_percent_of(left_to_right=1, down_top=1)
+        self.move_mouse_at_lrdt_percent_of(left_to_right=1.0, down_top=1.0)
 
     
 

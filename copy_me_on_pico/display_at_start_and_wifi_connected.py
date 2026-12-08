@@ -11,6 +11,9 @@ class DisplayAtStartAndWifiConnected:
             return
         self.screen.set_screen_from_text_image(TextImagesStore128x64().image_godot)
 
+    def show_wifi_retry(self):
+        self._show_lines(["Wi-Fi unavailable", "Retrying..."])
+
     def show_wifi_connected(self, ssid, ip, mdns_hostname, port_bytes, port_text):
         lines = ["Wi-Fi: " + str(ssid), "IP: " + str(ip)]
         if mdns_hostname:

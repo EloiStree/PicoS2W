@@ -36,10 +36,12 @@ Have fun learning!
 """
 
 import os
+from collections import deque
 import wifi
 import socketpool
 import mdns
 import asyncio
+import supervisor
 
 m_bool_use_debug_print = False
 
@@ -344,7 +346,16 @@ if True: # Listen to incoming udp package on port 3615
     UDP_PORT_TEXT = 3614
 
     print("Connecting to Wi-Fi:", os.getenv("WIFI_SSID"))
-    wifi.radio.connect(os.getenv("WIFI_SSID"), os.getenv("WIFI_PASSWORD"))
+    while True:
+        try:
+            wifi.radio.connect(os.getenv("WIFI_SSID"), os.getenv("WIFI_PASSWORD"))
+            break
+        except ConnectionError as error:
+            print("Wi-Fi connection failed, retrying in 5 seconds:", error)
+            display_status.show_wifi_retry()
+            time.sleep(5)
+            if supervisor.runtime.run_reason == supervisor.RunReason.STARTUP:
+                supervisor.reload()
     mdns_hostname = os.getenv("MDNS_HOSTNAME", "")
     if mdns_hostname:
         mdns_server = mdns.Server(wifi.radio)
@@ -365,6 +376,8 @@ if True: # Listen to incoming udp package on port 3615
     udp_bytes_socket = open_udp_socket(UDP_PORT_BYTES)
     udp_text_socket = open_udp_socket(UDP_PORT_TEXT)
     udp_buffer = bytearray(1024)
+    incoming_queue = deque((), 128)  # (is_text, data) in arrival order
+    latest_screen_frame = None  # only the newest 1024-byte frame is worth drawing
 
     def read_udp(sock):
         # Returns the received datagram, or None when nothing is waiting.
@@ -374,34 +387,57 @@ if True: # Listen to incoming udp package on port 3615
             return None
         return bytes(udp_buffer[:size])
 
-    async def listen_to_udp_bytes():
-        print("Starting UDP bytes listener...")
+    async def receive_udp():
+        # Only drains sockets: the socket queue is tiny, so slow work must never run here.
+        global latest_screen_frame
+        print("Starting UDP receiver...")
         while True:
-            data = read_udp(udp_bytes_socket)
-            if data is None:
-                await asyncio.sleep(0.001)
-                continue
-            leds_found_bytes_output.value = not leds_found_bytes_output.value
-            try:
-                process_bytes_received(data)
-            except Exception as error:
-                print("Bytes processing error:", error)
+            while True:
+                data = read_udp(udp_bytes_socket)
+                if data is None:
+                    break
+                leds_found_bytes_output.value = not leds_found_bytes_output.value
+                if len(data) == 1024:
+                    latest_screen_frame = data
+                else:
+                    try:
+                        incoming_queue.append((False, data))
+                    except IndexError:
+                        print("Incoming queue full, dropped bytes")
+            while True:
+                data = read_udp(udp_text_socket)
+                if data is None:
+                    break
+                try:
+                    incoming_queue.append((True, data))
+                except IndexError:
+                    print("Incoming queue full, dropped text")
             await asyncio.sleep(0)
 
-    async def listen_to_udp_text():
-        print("Starting UDP text listener...")
+    async def process_incoming():
+        global latest_screen_frame
+        print("Starting incoming processor...")
         while True:
-            data = read_udp(udp_text_socket)
-            if data is None:
-                leds_found_line_output.value = False
+            if incoming_queue:
+                is_text, data = incoming_queue.popleft()
+                try:
+                    if is_text:
+                        process_line_received(data.decode("utf-8"))
+                    else:
+                        process_bytes_received(data)
+                except Exception as error:
+                    print("Processing error:", error)
+                await asyncio.sleep(0)
+            elif latest_screen_frame is not None:
+                frame = latest_screen_frame
+                latest_screen_frame = None
+                try:
+                    process_bytes_received(frame)
+                except Exception as error:
+                    print("Screen error:", error)
+                await asyncio.sleep(0)
+            else:
                 await asyncio.sleep(0.001)
-                continue
-            leds_found_line_output.value = True
-            try:
-                process_line_received(data.decode("utf-8"))
-            except Exception as error:
-                print("Text processing error:", error)
-            await asyncio.sleep(0)
                         
  
     async def check_for_executable():
@@ -425,8 +461,8 @@ if True: # Listen to incoming udp package on port 3615
 
     async def main():
         asyncio.create_task(check_for_executable())
-        asyncio.create_task(listen_to_udp_bytes())
-        asyncio.create_task(listen_to_udp_text())
+        asyncio.create_task(receive_udp())
+        asyncio.create_task(process_incoming())
         while True:
             await asyncio.sleep(1) 
 

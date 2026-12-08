@@ -67,6 +67,3 @@ class MacroOneChar:
                     print("Processing 'y' macro")
                 elif char_value == "z":
                     print("Processing 'z' macro")
-                else:
-                    print(f"Unknown macro: {char_value}")
-        

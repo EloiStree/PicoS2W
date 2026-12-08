@@ -51,12 +51,15 @@ class Gamepad:
         self._joy_rx = 0
         self._joy_ry = 0
 
-        # Send an initial report to test if HID device is ready.
-        try:
-            self.reset_all()
-        except OSError:
-            time.sleep(1)
-            self.reset_all()
+        for attempt in range(10):
+            try:
+                self.reset_all()
+                break
+            except OSError as error:
+                if attempt == 9:
+                    print("Gamepad initial report unavailable:", error)
+                else:
+                    time.sleep(1)
 
     def press_buttons(self, *buttons):
         """Press and hold the given buttons."""

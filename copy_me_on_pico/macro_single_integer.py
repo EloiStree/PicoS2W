@@ -36,6 +36,5 @@ class MacroSingleInteger:
                     print("Processing integer 8")
                 elif integer_value == 9:
                     print("Processing integer 9")
-                else:
-                    print(f"Unknown integer: {integer_value}")
+              
         
